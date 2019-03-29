@@ -51,3 +51,4 @@ a = np.random.randn(2, 128, 64)
 mkl_object = mkl_fft()
 fft_array = fftn(a, shape=(128,64), axes=(0,1), fft_object=mkl_object)
 ```
+If `fft_object` is set as `None` it will use Scipy's fftpack for the transform.
