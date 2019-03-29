@@ -49,5 +49,5 @@ import numpy as np
 
 a = np.random.randn(2, 128, 64)
 mkl_object = mkl_fft()
-fft_array = fftn(a, shape=(128,64), axis=(0,1), fft_object=mkl_object)
+fft_array = fftn(a, shape=(128,64), axes=(0,1), fft_object=mkl_object)
 ```
