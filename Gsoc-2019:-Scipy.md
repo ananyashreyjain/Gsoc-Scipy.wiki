@@ -18,7 +18,17 @@ Correct byte alignment of the input array for optimal usage of vector instructio
 4) **long-double Precision :**
 Internally, three precisions of FFT are supported in Pyfftw. These correspond to single precision floating point, double precision floating point and long double precision floating point, which correspond to numpy‘s float32, float64 and longdouble dtypes respectively.
 
-Here is a code snippet suggesting new API for a N-dimensional Fast Fourier Transformation :
+## mkl_fft
+The Intel Math Kernel Library (MKL) contains a collection of highly optimized numerical functions.  Among others, it provides implementations of Blas functions and Lapack functions for various linear algebra problems. Mkl_fft started as a part of Intel (R) Distribution for Python* optimizations to NumPy, and is now being released as a stand-alone package.
+
+### Features:
+Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines. This includes a set of standardized libraries known as BLAS and LAPACK. BLAS and LAPACK are really just a standardized interface to a number of matrix routines and there are many implementations of BLAS and LAPACK available for free as well as commercially. ATLAS (Automatically Tuned Linear Algebra Software) is the default BLAS implementation used by most Linux distributions. Common Linux distributions want their softwares to run on as many hardware systems as possible and so are tuned for the general case. As a result, the default versions of ATLAS (and therefore NumPy and SciPy) that ship with these distro’s are tuned for the general case and may not be optimum for a specific case. So for a specific case like Intel CPU, Math Kernel Library can provide comparatively more optimized results.
+
+#Ideas for New API
+1) creating new namespaces (Scipy.3pfftpack)
+2) creating a new class (`class pyfftw`)
+3)`set_backend` function (`def set_backend(name)`)
+4) context manager(`with pyfftw`)
 ```python
 
 from scipy.fftpack import fftn, pyfftw
@@ -36,13 +46,7 @@ pyfftw_object = pyfftw(auto_align_input=True, auto_contiguous=True,
                 planner_effort='FFTW_MEASURE', threads=2, avoid_copy=True)
 fft_array = fftn(a, shape=(32, 256), axes=(0,1), fft_object=pyfftw_object)
 ```
-## mkl_fft
-The Intel Math Kernel Library (MKL) contains a collection of highly optimized numerical functions.  Among others, it provides implementations of Blas functions and Lapack functions for various linear algebra problems. Mkl_fft started as a part of Intel (R) Distribution for Python* optimizations to NumPy, and is now being released as a stand-alone package.
 
-### Features:
-Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines. This includes a set of standardized libraries known as BLAS and LAPACK. BLAS and LAPACK are really just a standardized interface to a number of matrix routines and there are many implementations of BLAS and LAPACK available for free as well as commercially. ATLAS (Automatically Tuned Linear Algebra Software) is the default BLAS implementation used by most Linux distributions. Common Linux distributions want their softwares to run on as many hardware systems as possible and so are tuned for the general case. As a result, the default versions of ATLAS (and therefore NumPy and SciPy) that ship with these distro’s are tuned for the general case and may not be optimum for a specific case. So for a specific case like Intel CPU, Math Kernel Library can provide comparatively more optimized results.
-
-Here is a code snippet suggesting new API for a N-dimensional Fast Fourier Transformation :
 ```python
 from scipy.fftpack import mkl_fft, fftn
 import numpy as np
