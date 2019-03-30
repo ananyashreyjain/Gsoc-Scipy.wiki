@@ -29,6 +29,7 @@ Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines.
 2) creating a new class (`class pyfftw`)
 3) `set_backend` function (`def set_backend(name)`)
 4) context manager(`with pyfftw`)
+
 Code snippets:
 
 ```python
