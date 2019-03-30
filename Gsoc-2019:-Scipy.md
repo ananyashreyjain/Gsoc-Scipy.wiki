@@ -24,10 +24,10 @@ The Intel Math Kernel Library (MKL) contains a collection of highly optimized nu
 ### Features:
 Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines. This includes a set of standardized libraries known as BLAS and LAPACK. BLAS and LAPACK are really just a standardized interface to a number of matrix routines and there are many implementations of BLAS and LAPACK available for free as well as commercially. ATLAS (Automatically Tuned Linear Algebra Software) is the default BLAS implementation used by most Linux distributions. Common Linux distributions want their softwares to run on as many hardware systems as possible and so are tuned for the general case. As a result, the default versions of ATLAS (and therefore NumPy and SciPy) that ship with these distro’s are tuned for the general case and may not be optimum for a specific case. So for a specific case like Intel CPU, Math Kernel Library can provide comparatively more optimized results.
 
-#Ideas for New API
+# Ideas for New API
 1) creating new namespaces (Scipy.3pfftpack)
 2) creating a new class (`class pyfftw`)
-3)`set_backend` function (`def set_backend(name)`)
+3) `set_backend` function (`def set_backend(name)`)
 4) context manager(`with pyfftw`)
 ```python
 
