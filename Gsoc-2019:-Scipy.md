@@ -24,14 +24,11 @@ The Intel Math Kernel Library (MKL) contains a collection of highly optimized nu
 ### Features:
 Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines. This includes a set of standardized libraries known as BLAS and LAPACK. BLAS and LAPACK are really just a standardized interface to a number of matrix routines and there are many implementations of BLAS and LAPACK available for free as well as commercially. ATLAS (Automatically Tuned Linear Algebra Software) is the default BLAS implementation used by most Linux distributions. Common Linux distributions want their softwares to run on as many hardware systems as possible and so are tuned for the general case. As a result, the default versions of ATLAS (and therefore NumPy and SciPy) that ship with these distro’s are tuned for the general case and may not be optimum for a specific case. So for a specific case like Intel CPU, Math Kernel Library can provide comparatively more optimized results.
 
-# Ideas for New API
-1) creating new namespaces (Scipy.3pfftpack)
-2) creating a new class (`class pyfftw`)
-3) `set_backend` function (`def set_backend(name)`)
-4) context manager(`with pyfftw`)
+# Ideas for New API 
+## 1) Creating new classes
+New classes inside Scipy's  current fftpack can be created for using the new backends. For example to use pyFFTW as backend a new class `pyfftw` will be present whose object with all the necessary information like input array and shape can be passed to `scipy.fftpack.function_name`. Under the hood, `function_name` can call `pyfftw_object.function_name` after which all the necessary information could be passed to pyFFTW to handle the job. To create an object of `pyfftw` all additional information like planner effort and number of threads will be needed. Benefit of such an implementation is that existing code on the user's side won't require much of a change to use these new backends .
 
-Code snippets:
-
+Here is a code snippet representing this idea:
 ```python
 
 from scipy.fftpack import fftn, pyfftw
@@ -42,13 +39,19 @@ x = pyfftw.align(a, shape=(128, 64), dtype='complex128')
 pyfftw_object = pyfftw(planner_effort='FFTW_MEASURE', threads=2, avoid_copy=True)
 fft_array = fftn(x, shape=(32, 256), axes=(0,1), fft_object=pyfftw_object)
 ```
-Alternatively, `auto_align_input` argument can also be added which when set `True` will automatically check for the byte alignment and copy the data into a byte aligned array, if necessary.
+Alternatively an object of `pyfftw` carrying all the required information to perform a transformation can be directly used to call `function_name()`.
 
 ```python           
-pyfftw_object = pyfftw(auto_align_input=True, auto_contiguous=True,
-                planner_effort='FFTW_MEASURE', threads=2, avoid_copy=True)
-fft_array = fftn(a, shape=(32, 256), axes=(0,1), fft_object=pyfftw_object)
+pyfftw_object = pyfftw(a, shape=(32, 256), axes=(0,1),
+                auto_align_input=True, auto_contiguous=True,
+                flags='FFTW_MEASURE', threads=2, avoid_copy=False)
+fft_array = pyfftw_object.fftn()
 ```
+## 2) `set_backend` function (`def set_backend(name)`)
+## 3) context manager(`with pyfftw`)
+## 4) creating new namespaces (Scipy.3pfftpack)
+
+Code snippets:
 
 ```python
 from scipy.fftpack import mkl_fft, fftn
