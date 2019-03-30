@@ -31,6 +31,8 @@ Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines.
 4) context manager(`with pyfftw`)
 ```python
 
+Code snippets
+
 from scipy.fftpack import fftn, pyfftw
 import numpy as np
 
