@@ -26,7 +26,7 @@ Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines.
 
 ## Ideas for New API 
 ### 1) Creating new classes
-New classes inside Scipy's  current fftpack can be created for using the new backends. For example to use pyFFTW as backend a new class `pyfftw` will be present whose object with all the necessary information like input array and shape can be as usual to `scipy.fftpack.fn`. Under the hood, `fn_name` can call `pyfftw_object.fn` after which all the necessary information could be passed to pyFFTW to handle the job. To create an object of `pyfftw` all additional information like planner effort and number of threads will be needed. Benefit of such an implementation is that existing code on the user's side won't require much of a change to use these new backends .
+New classes inside Scipy's  current fftpack can be created for using these backends. For example to use pyFFTW as backend a new class `pyfftw` will be present whose instance along with necessary information, like input array and shape can be passed normally to any function in `scipy.fftpack`. Under the hood, the instance will be updated with all the information about the transform and pyFFTW's transformation builder functions will be called to take over the job. To create an instance of `pyfftw` all additional information like planner effort and number of threads will be needed. Benefit of such an implementation is that existing code on the user's side won't require much of a change to use these new backends.
 
 Here is a code snippet representing this idea:
 ```python
