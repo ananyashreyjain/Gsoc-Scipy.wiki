@@ -39,7 +39,7 @@ x = pyfftw.align(a, shape=(128, 64), dtype='complex128')
 pyfftw_object = pyfftw(planner_effort='FFTW_MEASURE', threads=2, avoid_copy=True)
 fft_array = fftn(x, shape=(32, 256), axes=(0,1), fft_object=pyfftw_object)
 ```
-Alternatively an object of `pyfftw` carrying all the required information to perform a transformation can be directly used to call `function_name()`.
+Alternatively an instance of `pyfftw` carrying all the required information to perform a transformation can be directly used to call any function defined in `pyfftw` without involving any function in Scipy's fftpack.
 
 ```python           
 pyfftw_object = pyfftw(a, shape=(32, 256), axes=(0,1),
