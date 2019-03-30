@@ -24,9 +24,9 @@ The Intel Math Kernel Library (MKL) contains a collection of highly optimized nu
 ### Features:
 Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines. This includes a set of standardized libraries known as BLAS and LAPACK. BLAS and LAPACK are really just a standardized interface to a number of matrix routines and there are many implementations of BLAS and LAPACK available for free as well as commercially. ATLAS (Automatically Tuned Linear Algebra Software) is the default BLAS implementation used by most Linux distributions. Common Linux distributions want their softwares to run on as many hardware systems as possible and so are tuned for the general case. As a result, the default versions of ATLAS (and therefore NumPy and SciPy) that ship with these distro’s are tuned for the general case and may not be optimum for a specific case. So for a specific case like Intel CPU, Math Kernel Library can provide comparatively more optimized results.
 
-# Ideas for New API 
-## 1) Creating new classes
-New classes inside Scipy's  current fftpack can be created for using the new backends. For example to use pyFFTW as backend a new class `pyfftw` will be present whose object with all the necessary information like input array and shape can be passed to `scipy.fftpack.function_name`. Under the hood, `function_name` can call `pyfftw_object.function_name` after which all the necessary information could be passed to pyFFTW to handle the job. To create an object of `pyfftw` all additional information like planner effort and number of threads will be needed. Benefit of such an implementation is that existing code on the user's side won't require much of a change to use these new backends .
+## Ideas for New API 
+### 1) Creating new classes
+New classes inside Scipy's  current fftpack can be created for using the new backends. For example to use pyFFTW as backend a new class `pyfftw` will be present whose object with all the necessary information like input array and shape can be as usual to `scipy.fftpack.fn`. Under the hood, `fn_name` can call `pyfftw_object.fn` after which all the necessary information could be passed to pyFFTW to handle the job. To create an object of `pyfftw` all additional information like planner effort and number of threads will be needed. Benefit of such an implementation is that existing code on the user's side won't require much of a change to use these new backends .
 
 Here is a code snippet representing this idea:
 ```python
@@ -47,9 +47,9 @@ pyfftw_object = pyfftw(a, shape=(32, 256), axes=(0,1),
                 flags='FFTW_MEASURE', threads=2, avoid_copy=False)
 fft_array = pyfftw_object.fftn()
 ```
-## 2) `set_backend` function (`def set_backend(name)`)
-## 3) context manager(`with pyfftw`)
-## 4) creating new namespaces (Scipy.3pfftpack)
+### 2) `set_backend` function (`def set_backend(name)`)
+### 3) context manager(`with pyfftw`)
+### 4) creating new namespaces (Scipy.3pfftpack)
 
 Code snippets:
 
