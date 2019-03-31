@@ -22,7 +22,7 @@ Internally, three precisions of FFT are supported in Pyfftw. These correspond to
 The Intel Math Kernel Library (MKL) contains a collection of highly optimized numerical functions.  Among others, it provides implementations of Blas functions and Lapack functions for various linear algebra problems. Mkl_fft started as a part of Intel (R) Distribution for Python* optimizations to NumPy, and is now being released as a stand-alone package.
 
 ### Features:
-Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines. This includes a set of standardized libraries known as BLAS and LAPACK. BLAS and LAPACK are really just a standardized interface to a number of matrix routines and there are many implementations of BLAS and LAPACK available for free as well as commercially. ATLAS (Automatically Tuned Linear Algebra Software) is the default BLAS implementation used by most Linux distributions. Common Linux distributions want their softwares to run on as many hardware systems as possible and so are tuned for the general case. As a result, the default versions of ATLAS (and therefore NumPy and SciPy) that ship with these distro’s are tuned for the general case and may not be optimum for a specific case. So for a specific case like Intel CPU, Math Kernel Library can provide comparatively more optimized results.
+Under the hood, NumPy and Scipy rely on highly optimized C and Fortran routines. Common Linux distributions that provide implementations for these routines want their softwares to run on as many hardware systems as possible and so are tuned for the general case. As a result the softwares used by NumPy and SciPy are tuned for the general case and may not be optimum for a specific case. So for a specific case like Intel CPU, Math Kernel Library can provide comparatively more optimized results
 
 ## Ideas for New API 
 ### 1) Creating new classes
@@ -47,18 +47,71 @@ pyfftw_object = pyfftw(a, shape=(32, 256), axes=(0,1),
                 flags='FFTW_MEASURE', threads=2, avoid_copy=False)
 fft_array = pyfftw_object.fftn()
 ```
-### 2) `set_backend` function (`def set_backend(name)`)
-### 3) context manager(`with pyfftw`)
-### 4) creating new namespaces (Scipy.3pfftpack)
+### 2) `set_backend` function:
+A new function can be created in Scipy's fftpack which can accept the name of the backend to be used along with the value of all possible additional arguments that functions of backend fft implementation have. Under the hood, a dictionary containing the backend name and value of additional arguments can be maintained. Every time a function defined in Scipy's fftpack is called this dictionary will be searched for the backend name and additional arguments after which the backend module can take over the job. All the arguments in this function will have default value of `None` with Scipy's fftpack set as default backend.
 
-Code snippets:
+Here is a code snippet representing this idea:
+```python
+import scipy.fftpack as fftpack
+import numpy as np
+a = np.random.randn(2, 128, 64)
+fftpack.set("pyFFTW", auto_align_input=True, auto_contiguous=True,
+                flags='FFTW_MEASURE', threads=2, avoid_copy=False)
+fft_array = fftpack.fftn(a, shape=(32, 256), axes=(0,1))
+```
+
+### 3) creating new namespaces (`Scipy.afft`)
+Instead of changing Scipy's fftpack we can create an new and independent namespace for using third party fft implementations. An API similar to the one used by Scipy can be set up but with the additional arguments that are needed to use the new backend. Additional functionalities offered by the third party fft module can get their original API (or maybe a new API can be designed for them). The benefit of this idea is that Scipy's fftpack won't require any change.
+
+Here is a code snippet representing this idea:
 
 ```python
-from scipy.fftpack import mkl_fft, fftn
+from scipy.afft.pyfftw import *
 import numpy as np
 
 a = np.random.randn(2, 128, 64)
-mkl_object = mkl_fft()
-fft_array = fftn(a, shape=(128,64), axes=(0,1), fft_object=mkl_object)
+x = align(a, shape=(128, 64), dtype='complex128')
+fft_array = fftn(a, shape=(32, 256), axes=(0,1),
+                flags='FFTW_MEASURE', threads=2, avoid_copy=True)
 ```
-If `fft_object` is set as `None` it will use Scipy's fftpack for the transform.
+
+### 4) Using environment variables and command line arguments:
+This can be a lot beneficial for the users using modules that rely on Scipy's fftpack. A Environment variable can be set by user containing the path of a python script. This python script will be used to create a instance of third party fft class that is defined in Scipy's fftpack (This is in reference to the idea of creating new classes). This instance can be accessed by Scipy's fftpack to get information about the backend to use and the additional information to use that backend (the additional arguments).
+
+Here is a code snippet to better understand the idea:
+- code in user created file to use new backend:
+
+```python3
+from scipy.fftpack import pyfftw
+object = pyfftw(auto_align_input=True, auto_contiguous=True,
+               planner_effort='FFTW_MEASURE', threads=2, avoid_copy=False)
+```
+- code to retrieve this object (A very basic code just to get the idea) :
+
+```python3
+import os
+import sys
+
+def get_object():
+
+    fft_object = None
+    path = os.environ.get("INSTANCE_PATH", None) # Assuming absolute path.
+    if path != None:
+        dir_name = os.path.dirname(path)
+        file_name = os.path.basename(path)
+        sys.path.insert(0, dir_name)
+        import file_name
+        fft_object = file_name.object
+
+    return fft_object
+```
+- code to create the tranform using this object:
+
+```python
+import numpy as np
+a = np.random.randn(2, 128, 64)
+fft_array = fftn(a, shape=(32, 256), axes=(0,1), fft_object=get_object())
+``` 
+## Implementation plan for new API:
+One approach is to use all the above mentioned ideas so that it becomes convenient for the user to change the backend. A new namespace can be created containing new classes for each backend module. It will also contain the `set_backend` and `get_object` functions that can be called to create/find  the instance of these classes. Once the fftpack is imported this third party fftpack can be accessed automatically to use these modules. Alternately third party fftpack can be used directly without any connections to Scipy's fftpack. One advantage of using a seprate namespace is that Scipy's fftpack won't require much of change .
+ We can also implement the context manager to change the backend in a much more efficient way. At entry `set_backend` function can be called to create and return the instances for using the third party functions. At exit the cache memory can be cleaned and all other changes can be reverted.
