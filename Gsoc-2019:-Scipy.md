@@ -49,6 +49,7 @@ fft_array = pyfftw_object.fftn()
 ```
 ### 2) `set_backend` function:
 A new function can be created in Scipy's fftpack which can accept the name of the backend to be used along with the value of all possible additional arguments that functions of backbends have. Under the hood, a dictionary containing the backend name and value of additional arguments can be maintained. Every time a function defined in Scipy's fftpack is called this dictionary will be searched for the backend name and additional arguments after which the backend module can take over the job. All the arguments in this function will have default value of `None` with Scipy's fftpack set as default backend.
+  This function can not be used to change a backend but also be to change/add value of arguments that will required to create the transform. 
 
 Here is a code snippet representing this idea:
 ```python
@@ -118,7 +119,7 @@ Alternately command line arguments can also be used to change the backend but th
 ## Implementation plan for new API:
 It is better to use all the above mentioned ideas because every idea present above has its own advantages besides it gives user the luxury to choose the method implementation of backend.
 
- To implement this a new namespace can be created containing new classes for each backend module. It will also contain the `set_backend` and `get_object` functions that can be called to create/find  the instance of these classes.
+  To implement this a new namespace can be created containing new classes for each backend module. It will also contain the `set_backend` and `get_object` functions that can be called to create/find  the instance of these classes.
 (Here creating a new instance using `set_backend` is suggested rather than maintaining a dictionary. This done so that the ideas can be linked effectively.) Once the fftpack is imported this third party fftpack can be accessed automatically to use these modules. Alternately third party fftpack can be used directly without any connections to Scipy's fftpack. One advantage of using a seprate namespace is that Scipy's fftpack won't require much of change .
 
- We can also implement the context manager to change the backend in a much more efficient way. At entry `set_backend` function can be called to create and return the instances for using the third party functions. At exit the cache can be cleared and all other changes can be reverted.
+   We can also implement the context manager to change the backend in a much more efficient way. At entry `set_backend` function can be called to create and return the instances for using the third party functions. At exit the cache can be cleared and all other changes can be reverted.
