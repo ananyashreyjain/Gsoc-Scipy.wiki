@@ -118,7 +118,7 @@ fft_array = fftn(a, shape=(32, 256), axes=(0,1), fft_object=get_object())
 Alternately command line arguments can also be used to change the backend but then it will be difficult to get information about additional arguments from user. So using environment variable seems better here.
 
 ## Implementation plan for new API:
-It is better to use all the above mentioned ideas because every idea present above has its own advantages besides it gives user the luxury to choose the method implementation of backend.
+It is better to use all the above mentioned ideas because every idea has its own benefits besides it gives user the luxury to choose the method implementation of backend.
 
    For implementing this approach a new namespace can be created that will not only contain new classes for each backend module but also contain the `set_backend` and `get_object` functions that can be called to create/find  the instances of these classes.
 (Here creating a new instance using `set_backend` is suggested rather than maintaining a dictionary. This done so that the ideas can be linked effectively.) Once the fftpack is imported this third party fftpack can be accessed automatically to use these modules. Alternately third party fftpack can be used directly without any connections to Scipy's fftpack. One advantage of using a seprate namespace is that Scipy's fftpack won't require much of change .
