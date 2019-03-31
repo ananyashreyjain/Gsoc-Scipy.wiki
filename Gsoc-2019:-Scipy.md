@@ -111,9 +111,10 @@ def get_object():
 import numpy as np
 a = np.random.randn(2, 128, 64)
 fft_array = fftn(a, shape=(32, 256), axes=(0,1), fft_object=get_object())
-
-Alternately command line arguments can also be used to change the backend but then it will be difficult to get information about additional arguments from user. So using environment variable seems better here. 
+ 
 ``` 
+Alternately command line arguments can also be used to change the backend but then it will be difficult to get information about additional arguments from user. So using environment variable seems better here.
+
 ## Implementation plan for new API:
 It is better to use all the above mentioned ideas because every idea present above has its own advantages besides it gives user the luxury to choose the method implementation of backend.
 
