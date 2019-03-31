@@ -52,7 +52,7 @@ A new function can be created in Scipy's fftpack which can accept the name of th
 
 Here is a code snippet representing this idea:
 ```python
-import scipy.fftpack as fftpack
+from scipy import fftpack
 import numpy as np
 a = np.random.randn(2, 128, 64)
 fftpack.set("pyFFTW", auto_align_input=True, auto_contiguous=True,
