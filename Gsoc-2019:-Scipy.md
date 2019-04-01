@@ -78,7 +78,7 @@ fft_array = fftn(a, shape=(32, 256), axes=(0,1),
 ```
 
 ### 4) Using environment variables and command line arguments:
-This can be a lot beneficial for the users using modules that rely on Scipy's fftpack. An Environment variable can be created by user containing the path of a python script. This python script will be used to create an instance of third party FFT class that is defined in Scipy's fftpack (This is in reference to the idea of creating new classes). This instance can be accessed by Scipy's fftpack to get information about the backend to use and the additional information to use that backend (the additional arguments).
+This can be a lot beneficial for the users using modules that rely on Scipy's fftpack. An Environment variable can be created by user containing the path of a user defined python script. This python script will be used to create an instance of third party FFT class that is defined in Scipy's fftpack (This is in reference to the idea of creating new classes). This instance can be accessed by Scipy's fftpack to get information about the backend to use and the additional information to use that backend (the additional arguments).
 
 Here are some code snippets to better understand the idea:
 - code in user created file to use new backend:
