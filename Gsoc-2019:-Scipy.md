@@ -120,7 +120,7 @@ Alternately command line arguments can also be used to change the backend but th
 ## Implementation plan for new API:
 It is better to use all the above mentioned ideas because every idea has its own benefits besides it gives user the luxury to choose the method implementation of backend.
 
-   For implementing this approach a new namespace can be created that will not only contain new classes for each backend module but also contain the `set_backend` and `get_object` functions that can be called to create/find  the instances of these classes.
+   For such a implementation a new namespace can be created that will not only contain new classes for each backend module but also contain the `set_backend` and `get_object` functions that can be called to create/find  the instances of these classes.
 (Here creating a new instance using `set_backend` is suggested rather than maintaining a dictionary. This is done so that the ideas can be linked effectively.) Once the fftpack is imported this third party fftpack can be accessed automatically to use these modules. Alternately third party fftpack can be used directly without any connections to Scipy's fftpack. One advantage of using a seprate namespace is that Scipy's fftpack won't require much of change .
 
    We can also implement the context manager to change the backend in a much more efficient way. At entry `set_backend` function can be called to create the instances for using the third party functions. At exit the cache can be cleared and all other changes can be reverted.
