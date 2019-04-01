@@ -46,7 +46,11 @@ pyfftw_object = pyfftw(a, shape=(32, 256), axes=(0,1),
                 auto_align_input=True, auto_contiguous=True,
                 flags='FFTW_MEASURE', threads=2, avoid_copy=False)
 fft_array = pyfftw_object.fftn()
+
 ```
+As can be seen from above example transformation creating functions of such a class won't accept any arguments. To 
+get the value of arguments of backend functions, instance variables will be used. There will be instance variables  corresponding to every possible argument of backend function. If needed, user can change the value of these variables and/or set value of some variables which were initialized with default value during creation of instance. 
+
 ### 2) `set_backend` function:
 A new function can be created in Scipy's fftpack which can accept the name of the backend to be used along with the value of all possible additional arguments that the functions of backbends have. Under the hood, a dictionary containing the backend name and value of additional arguments can be maintained. Every time a function defined in Scipy's fftpack is called this dictionary will be searched for the backend name and additional arguments after which the backend module can take over the job. All the arguments in this function will have default value of `None` with Scipy's fftpack set as default backend.
 
