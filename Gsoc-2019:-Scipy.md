@@ -66,13 +66,13 @@ fftpack.set("pyFFTW", auto_align_input=True, auto_contiguous=True,
 fft_array = fftpack.fftn(a, shape=(32, 256), axes=(0,1))
 ```
 
-### 3) Creating a new namespace (`Scipy.afft`)
+### 3) Creating a new namespace (`Scipy.afftack`)
 Instead of changing Scipy's fftpack we can create an new and independent namespace for using third party fft implementations. An API similar to the one used by Scipy can be set up but with the additional arguments that are needed to use the new backend. Additional functionalities offered by the third party fft module can get their original API (or maybe a new API can be designed for them). The benefit of this idea is that Scipy's fftpack won't require any change.
 
 Here is a code snippet representing this idea:
 
 ```python
-from scipy.afft.pyfftw import *
+from scipy.afftpack.pyfftw import *
 import numpy as np
 
 a = np.random.randn(2, 128, 64)
